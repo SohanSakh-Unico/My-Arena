@@ -1,0 +1,286 @@
+# gqlgen.yml configuration file
+schema:
+  - schema.graphql
+  - user.graphql
+  - teams.graphql
+  - scorecards.graphql
+
+# Where should the generated server code go?
+exec:
+  filename: graphql/generated/generated.go
+  package: generated
+
+# Where should any generated models go?
+model:
+  filename: graphql/model/models_gen.go
+  package: model
+
+# Where should the resolver implementations go?
+resolver:
+  layout: follow-schema
+  dir: graphql
+  package: graphql
+  filename_template: "{name}.resolvers.go"
+
+# Optional: turn on use ` + "`" + `gqlgen:"fieldName"` + "`" + ` tags in your models
+struct_tag: json
+
+# Optional: turn on to use []Thing instead of []*Thing
+# omit_slice_element_pointers: false
+
+# Optional: set to speed up generation time by not performing a final validation pass.
+# skip_validation: true
+
+# Optional: set to skip running `go mod tidy` when generating server code
+# skip_mod_tidy: true
+
+# gqlgen will search for any type names in the schema in these go packages
+# if they match it will use them, otherwise it will generate them.
+autobind:
+  - "github.com/HowlandMobile/myarena-backend/backend-lambda/api"
+
+# This section declares type mapping between the GraphQL and go type systems
+#
+# The first line in each type will be used as defaults for resolver arguments and
+# modelgen, the others will be allowed when binding to fields. Configure them to
+# your liking
+models:
+  League:
+    fields:
+      last_season:
+        resolver: true
+  GameStatus:
+    forceGenerate: true
+  User:
+    fields:
+      places:
+        resolver: true
+      gamePostFeed:
+        resolver: true
+      gamePosts:
+        resolver: true
+      favouriteTeams:
+        resolver: true
+      scoreCardStats:
+        resolver: true
+      followers:
+        resolver: true
+      following:
+        resolver: true
+      followersCount:
+        resolver: true
+      followingCount:
+        resolver: true
+      likesCount:
+        resolver: true
+  UserProfileInfo:
+    fields:
+      following:
+        resolver: true
+  SocialGamePost:
+    fields:
+      numberOfComments:
+        resolver: true
+      comments:
+        resolver: true
+      feedbacks:
+        resolver: true
+      feedbackCounters:
+        resolver: true
+
+  Visibility:
+    forceGenerate: true
+  Feedback:
+    forceGenerate: true
+    fields:
+      author:
+        resolver: true
+    extraFields:
+      Model:
+        description: "The Model"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.Feedback"
+  Team:
+    forceGenerate: true
+    fields:
+      isFavourite:
+        resolver: true
+      nextGame:
+        resolver: true
+      seasonStats:
+        resolver: true
+      stats:
+        resolver: true
+    extraFields:
+      Model:
+        description: "The Model"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.Team"
+  SeasonTeamStats:
+    fields:
+      watchedGames:
+        resolver: true
+    extraFields:
+      Season:
+        description: "The Season"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.TeamLeagueSeason"
+  TeamStats:
+
+    extraFields:
+      Team:
+        description: "The Season"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.TeamLeagueSeason"
+  Season:
+    fields:
+      league:
+        resolver: true
+      teams:
+        resolver: true
+      games:
+        resolver: true
+    extraFields:
+      Model:
+        description: "The Model"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.LeagueSeason"
+  Game:
+    forceGenerate: true
+    fields:
+      awayTeam:
+        resolver: true
+      hasPost:
+        resolver: true
+      homeTeam:
+        resolver: true
+      isFavorite:
+        resolver: true
+      league:
+        resolver: true
+      season:
+        resolver: true
+    extraFields:
+      Model:
+        description: "The Model"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.Game"
+  GamePost:
+    forceGenerate: true
+    extraFields:
+      Model:
+        description: "The Model"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.GamePost"
+    fields:
+      location:
+        resolver: true
+      pictures:
+        resolver: true
+      game:
+        resolver: true
+      author:
+        resolver: true
+      friends:
+        resolver: true
+  LocationHighlight:
+    extraFields:
+      Stats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+      FriendStat:
+        description: "Loc stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.LocationTypeStats"
+  TopFriendStats:
+    fields:
+      friend:
+        resolver: true
+    extraFields:
+      Stats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+      FriendStat:
+        description: "Loc stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.FriendStats"
+  TeamHighlight:
+    fields:
+      team:
+        resolver: true
+    extraFields:
+      Stats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+      FriendStat:
+        description: "Friend stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.TeamStats"
+  TopViewedTeam:
+    fields:
+      team:
+        resolver: true
+    extraFields:
+      Stats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+      FriendStat:
+        description: "Friend stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.TeamStats"
+  GamesByLocation:
+    extraFields:
+      Stats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+      LocStats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.LocationStats"
+  FriendHighlight:
+    fields:
+      friend:
+        resolver: true
+    extraFields:
+      Stats:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+      FriendStat:
+        description: "Friend stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.FriendStats"
+  ScoreCardStats:
+    fields:
+      topViewedTeams:
+        resolver: true
+      activityStat:
+        resolver: true
+      topFriends:
+        resolver: true
+      gamesByLocation:
+        resolver: true
+      gamesByCategory:
+        resolver: true
+      teamHighlights:
+        resolver: true
+      topRated:
+        resolver: true
+    extraFields:
+      Model:
+        description: "Scorecard stats"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scorecard.ScoreCardContext"
+  GamePostComment:
+    extraFields:
+      Model:
+        description: "The Model"
+        type: "*github.com/HowlandMobile/myarena-backend/backend-lambda/persistence.Comment"
+    fields:
+      author:
+        resolver: true
+      replies:
+        resolver: true
+
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64
+      - github.com/99designs/gqlgen/graphql.Int32
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int
+      - github.com/99designs/gqlgen/graphql.Int64
+      - github.com/99designs/gqlgen/graphql.Int32
+  Epoch:
+    model:
+      - github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scalar.Epoch
+  UUID:
+    model:
+      - github.com/HowlandMobile/myarena-backend/backend-lambda/graphql/scalar.UUID

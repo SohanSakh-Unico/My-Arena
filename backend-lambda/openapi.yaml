@@ -1,0 +1,980 @@
+openapi: 3.0.3
+info:
+  title: MyArena Backend API
+  description: API for the MyArena backend services
+  version: 1.0.0
+servers:
+  - url: https://api.myarena.dev
+    description: Production server
+paths:
+  /openapi.yaml:
+    get:
+      summary: OpenAPI Specification
+      description: Returns the OpenAPI specification for this API
+      operationId: getOpenAPI
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/yaml:
+              schema:
+                type: string
+  /:
+    get:
+      summary: Root endpoint
+      description: Returns a welcome message
+      operationId: getRoot
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WelcomeMessage'
+  /places/search:
+    post:
+      operationId: searchPlaces
+      description: |
+        It's a short cut for the graphql query to get user places and google places
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceSearchRequest'
+      responses:
+        200:
+          description: "the places"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaceSearchResponse'
+
+  /contacts/lookup:
+    post:
+      operationId: lookupContactsPost
+      description: |
+        Look up existing contacts
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              $ref: '#/components/schemas/ContactLookupRequest'
+      responses:
+        '200':
+          description: Matching contacts
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ContactInfo'
+    get:
+      operationId: lookupContacts
+      description: |
+        Look up existing contacts
+      parameters:
+        - in: query
+          name: pn
+          description: Phone Numbers
+          required: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Matching contacts
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ContactInfo'
+  /contacts/followed:
+    get:
+      operationId: getFollowed
+      description: |
+        Look up followed users
+      responses:
+        '200':
+          description: Matching contacts
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ContactInfo'
+    post:
+      operationId: setFollowStatus
+      description: |
+        Update the follow / unfollow status
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/FollowRef'
+      responses:
+        '200':
+          description: "Update status"
+          content:
+            'application/json':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowRef'
+  /contacts/followers:
+    get:
+      operationId: getFollowers
+      description: |
+        Look up followers
+      responses:
+        '200':
+          description: Matching contacts
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ContactInfo'
+  /user/places:
+    get:
+      operationId: listUserPlaces
+      description: |
+        list user places
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+          description: The user tagged places
+
+  /user/picture/uploadUrl:
+    get:
+      operationId: getUserPicturePresignedUrl
+      description: "Get the presigned url to upload the user picture"
+      responses:
+        "200":
+          description: |
+            A presigned url that can be used to upload the user
+            picture directly to S3
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/PresignedUrl'
+  /user/places/{place_id}:
+    patch:
+      operationId: upsertPlace
+      description: |
+        Upsert a user place
+      parameters:
+        - in: path
+          name: place_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Place'
+      responses:
+        200:
+          description: The place was created or updated for the current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+  /user/me:
+    get:
+      summary: Get the user identity
+      description: Returns the authenticated user details
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: The user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+    patch:
+      summary: Update the user info
+      description: |
+        Only a limited amount of information can
+        be edited
+      operationId: updateCurrentUserInfo
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              $ref: '#/components/schemas/UserInfo'
+      responses:
+        '200':
+          description: "All good"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+
+  /favourite/teams:
+    get:
+      operationId: getUserFavouriteTeams
+      description: |
+        Return user's favourite teams
+      responses:
+        '200':
+          description: "The teams"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Team'
+    post:
+      operationId: setFavouriteTeamIds
+      description: |
+        Set teams as favourite
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TeamRef'
+      responses:
+        '200':
+          description: "Favourite Teams updated"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamRef'
+
+  /leagues:
+    get:
+      summary: Get all leagues
+      description: Returns a list of all available leagues
+      operationId: getLeagues
+      responses:
+        '200':
+          description: List of leagues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/League'
+  /leagues/{league_id}/teams:
+    get:
+      summary: Get all the league teams
+      operationId: getLeagueTeams
+      parameters:
+        - in: path
+          name: league_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The league teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Team'
+  /leagues/{league_id}/teams/{team_id}:
+    get:
+      summary: Get a specific team in a league
+      operationId: getLeagueTeam
+      parameters:
+        - in: path
+          name: league_id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: team_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The team details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+        '404':
+          description: Team not found
+  /games:
+    get:
+      summary: Get games in a given period
+      description: Returns a list of games filtered by time period, teams, and/or league
+      operationId: getGames
+      parameters:
+        - in: query
+          name: start_date
+          description: Start date for the period (ISO 8601 format)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: start_date_epoch
+          description: Start date for the period (Unix Epoch UTC)
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: end_date
+          description: End date for the period (ISO 8601 format)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: end_date_epoch
+          description: End date for the period (Unix Epoch UTC)
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: team_ids
+          description: Filter by team IDs
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+        - in: query
+          name: league_id
+          description: Filter by league ID
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: page_size
+          description: The page size
+          required: false
+          schema:
+            type: number
+            default: 20
+        - in: query
+          name: next_page_token
+          description: The next page token
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: order
+          description: The date order
+          required: false
+          schema:
+            type: string
+            enum:
+              - ASC
+              - DES
+            default: DES
+      responses:
+        '200':
+          description: List of games
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageOfGames'
+
+  /games/{game_id}:
+    get:
+      summary: Get a specific game
+      description: Returns details for a specific game
+      operationId: getGame
+      parameters:
+        - in: path
+          name: game_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Game details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+        '404':
+          description: Game not found
+  /upload/prepare:
+    post:
+      operationId: "createPresignedUrls"
+      description: Bulk request for upload urls
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/PresignedUrlRequest'
+
+      responses:
+        200:
+          description: The presigned urls
+          content:
+            'application/json':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PresignedUrlResponse'
+
+  /games/{game_id}/post:
+    get:
+      operationId: getGamePost
+      description: Retrieve a game post
+      parameters:
+        - in: path
+          name: game_id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: "The new game post"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamePost'
+    post:
+      operationId: createGamePost
+      description: Create a game post
+      parameters:
+        - in: path
+          name: game_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GamePost'
+      responses:
+        200:
+          description: "The new game post"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamePost'
+    patch:
+      operationId: updateGamePost
+      description: Create a game post
+      parameters:
+        - in: path
+          name: game_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GamePost'
+      responses:
+        200:
+          description: "The new game post"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamePost'
+
+  /favourite/games:
+    get:
+      summary: Get user's favorite games
+      description: Returns a list of games marked as favorites by the user
+      operationId: getFavoriteGames
+      responses:
+        '200':
+          description: List of favorite games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Game'
+    post:
+      summary: Add or remove a game from favorites
+      description: Mark a game as favorite or remove it from favorites
+      operationId: updateFavoriteGame
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/FavoriteGameRef'
+      responses:
+        '200':
+          description: Favorite status updated
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FavoriteGameRef'
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns the health status of the API
+      operationId: getHealth
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+
+components:
+
+  schemas:
+    WelcomeMessage:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Hello from the REST API proxy lambda!
+      required:
+        - message
+    ContactLookupRequest:
+      type: object
+      properties:
+        phone_numbers:
+          type: array
+          items:
+            type: string
+    PlaceSearchRequest:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+    UserPlaces:
+      type: object
+      properties:
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+    PlaceSearchResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserPlaces'
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/Place'
+    DisplayName:
+      type: object
+      properties:
+        text:
+          type: string
+        language_code:
+          type: string
+    GeoLocation:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+    Place:
+      type: object
+      properties:
+        id:
+          type: string
+        display_name:
+          $ref: '#/components/schemas/DisplayName'
+        location:
+          $ref: '#/components/schemas/GeoLocation'
+        website_url:
+          type: string
+        tag:
+          type: string
+        distance:
+          type: number
+          format: double
+        formatted_address:
+          type: string
+        last_time_used:
+          type: integer
+          format: int64
+        types:
+          type: array
+          items:
+            type: string
+        place_category:
+          type: string
+          enum:
+            - AtHome
+            - AtGame
+            - AtFriend
+            - AtPub
+            - Other
+    ContactInfo:
+      type: object
+      properties:
+        user_id:
+          type: string
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        phone_number:
+          type: string
+        following:
+          type: boolean
+        picture:
+          type: string
+    PictureRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+        delete:
+          type: boolean
+          description: |
+            When set in the patch request the corresponding
+            image is deleted and removed
+
+    PresignedUrlResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+    PresignedUrlRequest:
+      type: object
+      properties:
+        media_type:
+          type: string
+        name:
+          type: string
+    UserInfo:
+      type: object
+      properties:
+        user_id:
+          type: string
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        phone_number:
+          type: string
+        onboarding_status:
+          $ref: '#/components/schemas/OnboardingStatus'
+        picture:
+          type: string
+    OnboardingStatus:
+      type: string
+      enum:
+        - IN_PROGRESS
+        - COMPLETED
+    FollowRef:
+      type: object
+      required:
+        - user_id
+        - follow
+      properties:
+        user_id:
+          type: string
+        follow:
+          type: boolean
+    PresignedUrl:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+        expires_at:
+          type: integer
+          format: int64
+    TeamRef:
+      type: object
+      required:
+        - league_id
+        - team_id
+        - favourite
+      properties:
+        league_id:
+          type: string
+        team_id:
+          type: string
+        favourite:
+          type: boolean
+    Team:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the league
+        code:
+          type: string
+          description: Short code associated to the team
+        name:
+          type: string
+          description: Name of the league
+        description:
+          type: string
+          description: Description of the league
+        colors:
+          type: array
+          items:
+            type: string
+        logo:
+          type: string
+        favourite:
+          description: >
+            If true means the team is a favourite
+            team.
+          type: boolean
+    League:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the league
+        name:
+          type: string
+          description: Name of the league
+        description:
+          type: string
+          description: Description of the league
+        colors:
+          type: array
+          items:
+            type: string
+        logo:
+          type: string
+      required:
+        - id
+        - name
+        - colors
+    PageOfGames:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Game'
+        next_page_token:
+          type: string
+    GamePost:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        author:
+          $ref: '#/components/schemas/ContactInfo'
+        date:
+          type: integer
+          format: int64
+        game:
+          $ref: '#/components/schemas/Game'
+          description: Readonly field
+        rating:
+          type: number
+          format: double
+        friends:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactInfo'
+        note:
+          type: string
+        note_visibility:
+          type: string
+          enum:
+            - PRIVATE
+            - PUBLIC
+          default: PRIVATE
+        location:
+          $ref: '#/components/schemas/Place'
+        pictures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PictureRef'
+        winner_prediction:
+          $ref: '#/components/schemas/Winner'
+    Winner:
+      type: string
+      enum:
+        - home
+        - away
+        - tie
+    Game:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the game
+        home_team:
+          $ref: '#/components/schemas/Team'
+          description: Home team
+        away_team:
+          $ref: '#/components/schemas/Team'
+          description: Away team
+        league:
+          $ref: '#/components/schemas/League'
+          description: League the game beint64s to
+        date:
+          type: string
+          format: date-time
+          description: Date and time of the game
+        date_utc_epoch:
+          type: integer
+          format: int64
+        location:
+          type: string
+          description: Location where the game is played
+        venue:
+          type: string
+          description: Name of the venue
+        home_score:
+          type: number
+          description: Score of the home team (if available)
+        away_score:
+          type: number
+          description: Score of the away team (if available)
+        status:
+          type: string
+          enum: [ scheduled, in_progress, completed, postponed, canceled ]
+          description: Current status of the game
+        winner:
+          $ref: '#/components/schemas/Winner'
+        is_favorite:
+          type: boolean
+          description: Whether the game is marked as favorite by the current user
+        has_post:
+          type: boolean
+          description: Set if this game has a post
+      required:
+        - id
+        - home_team
+        - away_team
+        - league
+        - date
+        - location
+        - status
+
+    FavoriteGameRef:
+      type: object
+      required:
+        - game_id
+        - favorite
+      properties:
+        game_id:
+          type: string
+          description: ID of the game
+        favorite:
+          type: boolean
+          description: Whether to mark the game as favorite (true) or remove from favorites (false)
+
+    GameAttachment:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the attachment
+        game_id:
+          type: string
+          description: ID of the game this attachment beint64s to
+        type:
+          type: string
+          enum: [ picture, location, friends, note ]
+          description: Type of the attachment
+        created_at:
+          type: string
+          format: date-time
+          description: When the attachment was created
+        updated_at:
+          type: string
+          format: date-time
+          description: When the attachment was last updated
+        picture_url:
+          type: string
+          description: URL of the picture (for picture type)
+        location:
+          type: object
+          description: Location details (for location type)
+          properties:
+            latitude:
+              type: number
+              format: double
+            longitude:
+              type: number
+              format: double
+            name:
+              type: string
+        friends:
+          type: array
+          description: List of friends (for friends type)
+          items:
+            $ref: '#/components/schemas/ContactInfo'
+        note:
+          type: string
+          description: Text note (for note type)
+      required:
+        - id
+        - game_id
+        - type
+        - created_at
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ healthy, degraded, unhealthy ]
+          example: healthy
+        version:
+          type: string
+          example: 1.0.0
+      required:
+        - status
+        - version

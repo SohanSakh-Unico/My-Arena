@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/HEAD/configuration-schema.json
+package: api
+
+generate:
+  models: true
+  #- client
+  std-http-server: true
+  embedded-spec: false
+
+  #- spec
+output: api/models.gen.go
+import-mapping:
+  openapi.yaml: github.com/HowlandMobile/myarena-backend/backend-lambda/api

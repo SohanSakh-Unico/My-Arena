@@ -1,0 +1,33 @@
+# GQL STUFF HERE
+
+# GQL STUFF ENDS
+
+
+type Team {
+    id: String!
+    name: String!
+    logo: String
+    colors: [String!]!
+    code: String
+    isFavourite: Boolean!
+    # if since is not given the current date time is used
+    nextGame(since: Epoch ): Game
+    stats: TeamStats!
+    seasonStats(seasonAt: Epoch): SeasonTeamStats!
+}
+
+type TeamStats {
+    watchedGames: Int!
+    wins: Int!
+    losses: Int!
+    ties: Int!
+    played: Int!
+}
+
+type SeasonTeamStats {
+    wins: Int!
+    losses: Int!
+    ties: Int!
+    played: Int!
+    watchedGames: Int!
+}

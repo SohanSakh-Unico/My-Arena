@@ -1,0 +1,22 @@
+{
+  "name": "myarena-backend",
+  "version": "1.0.0",
+  "description": "Backend for myArena project",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Howland-Mobile/myarena-backend.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Howland-Mobile/myarena-backend/issues"
+  },
+  "homepage": "https://github.com/Howland-Mobile/myarena-backend#readme",
+  "dependencies": {
+    "aws-cdk": "^2.1010.0"
+  }
+}

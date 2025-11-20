@@ -1,0 +1,319 @@
+openapi: 3.0.0
+info:
+  title: SportsAPI NFL
+  description: SportsAPI NFL
+  version: 1.0.0
+servers:
+  - url: https://v2.nba.api-sports.io/
+security:
+  - apiKey:
+      - read
+tags:
+  - name: Leagues
+    description: The leagues related api
+  - name: Seasons
+  - name: Games
+  - name: Teams
+paths:
+  /games:
+    get:
+      operationId: GetNBAGames
+      description: <
+        Get all the NBA Teams
+      parameters:
+        - in: query
+          name: league
+          schema:
+            type: string
+            default: standard
+        - in: query
+          name: season
+          schema:
+            type: integer
+            format: int32
+      responses:
+        200:
+          description: The games
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/GetGamesResponse'
+  /teams:
+    get:
+      operationId: GetNBATeams
+      description: <
+        Get all the NBA Teams
+      parameters:
+        - in: query
+          name: league
+          schema:
+            type: string
+            default: standard
+      responses:
+        200:
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/GetTeamsResponse'
+          description: The teams
+  /seasons:
+    get:
+      operationId: GetNBASeasons
+      tags:
+        - Seasons
+      description: |
+        Get the list of seasons
+      responses:
+        200:
+          description: The list of leagues
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/GetSeasonsResponse'
+  /leagues:
+    get:
+      operationId: GetNBALeagues
+      description: |
+        Get the list of leagues
+      tags:
+        - Leagues
+      responses:
+        200:
+          description: The list of leagues
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/GetLeaguesResponse'
+
+components:
+  schemas:
+    GetGamesResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        response:
+          type: array
+          items:
+            $ref: '#/components/schemas/Game'
+    Game:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Unique game identifier
+        league:
+          type: string
+          description: League identifier
+        season:
+          type: integer
+          format: int32
+          description: Season year
+        date:
+          type: object
+          properties:
+            start:
+              type: string
+              format: date-time
+              description: Game start time
+            end:
+              type: string
+              format: date-time
+              nullable: true
+              description: Game end time
+            duration:
+              type: string
+              nullable: true
+              description: Game duration
+        stage:
+          type: integer
+          format: int32
+          description: Game stage
+        status:
+          type: object
+          properties:
+            clock:
+              type: string
+              nullable: true
+              description: Game clock
+            halftime:
+              type: boolean
+              description: Whether it's halftime
+            short:
+              type: integer
+              description: Short status code
+            long:
+              type: string
+              description: Long status description
+        periods:
+          type: object
+          properties:
+            current:
+              type: integer
+              description: Current period
+            total:
+              type: integer
+              description: Total periods
+            endOfPeriod:
+              type: boolean
+              description: Whether it's end of period
+        arena:
+          $ref: '#/components/schemas/Arena'
+        teams:
+          type: object
+          properties:
+            visitors:
+              $ref: '#/components/schemas/Team'
+            home:
+              $ref: '#/components/schemas/Team'
+        scores:
+          type: object
+          properties:
+            visitors:
+              $ref: '#/components/schemas/Scores'
+            home:
+              $ref: '#/components/schemas/Scores'
+        officials:
+          type: array
+          items:
+            type: string
+          description: Game officials
+        timesTied:
+          type: integer
+          nullable: true
+          description: Number of times the game was tied
+        leadChanges:
+          type: integer
+          nullable: true
+          description: Number of lead changes
+        nugget:
+          type: string
+          nullable: true
+          description: Game nugget information
+      required:
+        - id
+        - league
+        - season
+        - date
+        - teams
+    GetSeasonsResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        response:
+          type: array
+          items:
+            type: integer
+            format: int32
+    GetTeamsResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        response:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+    Arena:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Arena name
+        city:
+          type: string
+          description: Arena city
+        state:
+          type: string
+          nullable: true
+          description: Arena state
+        country:
+          type: string
+          nullable: true
+          description: Arena country
+    Scores:
+      type: object
+      properties:
+        win:
+          type: integer
+          description: Win count
+        loss:
+          type: integer
+          description: Loss count
+        series:
+          type: object
+          properties:
+            win:
+              type: integer
+              description: Series win count
+            loss:
+              type: integer
+              description: Series loss count
+        linescore:
+          type: array
+          items:
+            type: string
+          description: Score by period
+        points:
+          type: integer
+          description: Total points
+    Team:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Unique team identifier
+        name:
+          type: string
+          description: Full team name
+        nickname:
+          type: string
+          description: Team nickname
+        code:
+          type: string
+          description: Team code abbreviation
+        city:
+          type: string
+          description: Team city
+        logo:
+          type: string
+          format: uri
+          description: URL to team logo image
+        allStar:
+          type: boolean
+          description: Whether it's an all-star team
+        nbaFranchise:
+          type: boolean
+          description: Whether it's an NBA franchise
+        leagues:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/TeamLLeague'
+      required:
+        - id
+        - name
+        - code
+    TeamLLeague:
+      type: object
+      properties:
+        conference:
+          type: string
+          enum: [ East, West ]
+          description: Conference name
+        division:
+          type: string
+          description: Division name
+
+    GetLeaguesResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        response:
+          type: array
+          items:
+            type: string
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-apisports-key

@@ -1,0 +1,17 @@
+### Get Countries
+GET {{basket-base-url}}/countries
+x-apisports-key: {{api-key}}
+
+### Get Leagues
+GET {{basket-base-url}}/leagues?country_id=5
+x-apisports-key: {{api-key}}
+
+### Get Teams
+GET {{basket-base-url}}/teams?league=116&season=2024-2025
+x-apisports-key: {{api-key}}
+
+
+### Upload
+POST https://myarena-assets.s3.us-east-1.amazonaws.com/uploads/1547ba0f-d672-49a5-a33d-ec8f0f5bfe3f.bin?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIAZ355NOIU2TEVV4LD%2F20250601%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250601T214800Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEBYaCXVzLWVhc3QtMSJIMEYCIQC%2FmJ2bhZNAbiYhMfKQoHNQ98QrN0P93zfpKikfcvImSQIhAPduE%2B%2BkEhp3%2FBgzQLRFKOX9leoGWCHDEUUQhLdWNxCCKvcCCN%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMNjc4NDY1MjA0Nzc3Igz%2BL1zTPTCLWvV%2BvR0qywJiJTtPjyy6xfSr5yLxYH88RmVIIUjXSgfaCSMlauyNwdH9IGOMntqp5wT2bjcbmf0zTBFATH%2F2xl53VIga0ROLNU8Hl49oJLZluM%2FhTSzyvxk6FsTJmgeOA%2FwP3TO6KwYNwSjQcq7PJ4d5nhCTgvQ473bsnJWQxYa72W5Mt%2FBhdhdj8VE83R3%2FZmhJ7ZRAiQDO6IVB7lNrbyDUnDod%2BrL%2Bq%2FVef8Xr5uLwbgheQs8NtlVy1NMAKti%2B3lW%2F2c9X6HI5BYgHjbLrKWb3EllrJlpHEKggAQkdS0Y2ICTfwLkt0CRlVTQi%2B74%2FVASbT4c8baiiuNVYvSoC3ZawWQ7SQJbuXKOtKyX7gKWMo1IfGNO5sLBIBKgl6WDN4BvZVexmjXoVcWeKWqZ2sMYU37gR2DDRqecu5gDA39V8iWCwXY7iSyjyuA%2FYWcqPpnXaMI%2BV88EGOqYBJ8UG%2BET1GKfsi8nZ621BnI4uuYrQhMKfdZkx8NzNwejkrWJF60GUSh%2BTEdknduwRmF7Bje0r26UtETRsri%2Fe2ujPGKnh%2B%2BM47nKzLJXMo1xVNQUju5gPL7DK1d2iMd3rkcSe%2Fb7PKHbJA3ce6FQ%2BCNZW0NOTvsjsFK817ZvL1OO7WDpkmbai9CnlahMhCdV2W7qS5KfXY7nq%2BfIfOnsck6zxvupyWg%3D%3D&X-Amz-SignedHeaders=host&x-id=PutObject&X-Amz-Signature=13dce89ae43071eac19f434dc2b9c27f17f9f66d2d945dc9275e6928d5823f03
+
+

@@ -1,0 +1,87 @@
+type ScoreCardStats {
+    # Total number of games logged
+    totalViewed: Int!
+    # Total number of games of all selected teams (favs if no team selected)
+    totalGames: Int!
+    # Watched wins, losses, ties wrt the selected teams (or favs if none)
+    watchedWins: Int!
+    watchedLosses: Int!
+    watchedTies: Int!
+    avgRating: Float!
+    highlights: [Highlight!]!
+    teamHighlights: [TeamHighlight!]!
+    topViewedTeams(num: Int=5): [TopViewedTeam!]!
+    activityStat: [ActivityStat!]!
+    topFriends(num: Int=3): [TopFriendStats!]!
+    gamesByLocation: [GamesByLocation!]!
+    gamesByCategory: [GamesByCategory!]!
+    topRated(num: Int=3): [GamePost!]!
+}
+
+enum TeamHighlightType {
+    Views
+    Wins
+    Losses
+}
+
+type TeamHighlight {
+    type: TeamHighlightType
+    team: Team
+    value: Int
+}
+
+type GamesByCategory {
+    category: PlaceCategory
+    viewedGames: Int!
+    wins: Int!
+    losses: Int!
+    ties: Int!
+}
+
+type GamesByLocation {
+    location: UserPlace!
+    viewedGames: Int!
+    wins: Int!
+    losses: Int!
+    ties: Int!
+}
+
+type TopFriendStats {
+    friend: UserProfileInfo!
+    viewedGames: Int!
+    winsWithFriend: Int!
+    mineAvgRating: Float!
+    theirsAvgRating: Float!
+}
+
+type ActivityStat {
+    year: Int!
+    month: Int!
+    numPost: Int!
+}
+
+type TopViewedTeam {
+    team: Team!
+    views: Int!
+}
+
+union Highlight = FriendHighlight | LocationHighlight | PostStreakHighlight
+
+type FriendHighlight {
+    numViews: Int!
+    friend: UserProfileInfo!
+}
+
+type LocationHighlight {
+    numViews: Int!
+    category: PlaceCategory!
+}
+enum PostStreakType {
+    CURRENT
+    LONGEST
+}
+
+type PostStreakHighlight {
+    type: PostStreakType!
+    streakLength: Int!
+}

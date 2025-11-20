@@ -1,0 +1,8 @@
+#!/bin/sh
+set -euo pipefail
+
+# Get the handler name from the _HANDLER environment variable
+HANDLER_NAME=${_HANDLER:-main}
+
+# Execute the handler binary
+exec ./${HANDLER_NAME}

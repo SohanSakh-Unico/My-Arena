@@ -1,0 +1,26 @@
+type User {
+    user_id: String
+    username: String
+    first_name: String
+    last_name: String
+    email: String
+    phone_number: String
+    onboarding_status: String
+    picture: String
+    places(sortByLastUsed: Boolean = false): [UserPlace!]!
+    # we are not going to page this
+    gamePosts(teamIds:[String!]): [GamePost!]!
+    gamePostFeed(pageSize: Int = 20, startToken: String) : SocialGamePostPage!
+    dashboardStats: DashboardStats
+    # user fav teams, optionally filtered by leagueId
+    favouriteTeams(filterByLeagueIds: [String!]): [Team!]!
+    scoreCardStats(teamIds: [String!],timeZone: String = "America/New_York"): ScoreCardStats
+
+    followers: [UserProfileInfo!]!
+    following: [UserProfileInfo!]!
+
+    followersCount: Int!
+    followingCount: Int!
+
+    likesCount(feedBackType: FeedbackType = Heart): Int!
+}

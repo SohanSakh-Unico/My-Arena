@@ -1,0 +1,285 @@
+# GQL STUFF HERE
+
+# GQL STUFF ENDS
+
+
+type Query {
+    user: User
+    places(query: String!, latitude: Float, longitude: Float): [UserPlace!]!
+    leagues: [League!]!
+    league(id: String!):    League!
+    socialGamePost(id: String!): SocialGamePost!
+    gamePost(id: String!): GamePost!
+    games(filter: GamesFilterInput!, order: Order=DESCENDING, pageSize: Int=20, startToken: String): GamePage!
+    gameStatsByMonth(filter: GamesFilterInput!, timeZone: String = "UTC"): [GameStats!]!
+    contacts(filter: String, pageSize: Int=20, startToken: String): ContactsPage!
+}
+
+type ContactsPage {
+    nextToken: String
+    items: [UserProfileInfo!]!
+}
+
+
+input GamesFilterInput {
+    allFavouriteTeams: Boolean
+    byTeamIds: [String]
+    byLeagueId: String
+    fromDate: Epoch
+    toDate: Epoch
+    statusIn: [GameStatus!]
+}
+
+type GameStats {
+    month: Int!
+    year: Int!
+    numberOfGames: Int!
+}
+
+type Mutation {
+    upsertUserPlace(
+        place: UserPlaceInput!
+    ): UserPlace
+
+    deleteUserPlace(id: String!): Boolean
+
+    upsertGamePostForGame(gmaeId: String!, postData: GamePostInput!): GamePost!
+    deleteGamePost(gamePostId: String!): Boolean!
+
+    """
+    Add a new comment. The replyTo is optional.
+    """
+    addComment(gamePostId: String!, text: String!, replyTo: UUID): GamePostComment
+    updateComment(gamePostId: String!,commentId: UUID!, text: String!, replyTo: UUID): GamePostComment
+    deleteComment(gamePostId: String!,commentId: UUID!): Boolean!
+
+    addFeedback(gamePostId: String!, feedback: FeedbackType = Heart): SocialGamePost
+    removeFeedback(gamePostId: String!, feedback: FeedbackType = Heart): SocialGamePost
+}
+
+
+
+type DashboardStats {
+    topRatedGames: [GamePost!]!
+    topLocations: [TopLocation!]!
+
+}
+
+type TopLocation {
+    location: UserPlace
+    mostWatchedGames: [GamePost!]!
+}
+
+type SocialGamePostPage {
+    nextToken: String
+    items: [SocialGamePost!]!
+}
+
+type SocialGamePost {
+    id: String!
+    gamePost : GamePost!
+    numberOfComments: Int!
+    feedbackCounters(feedbackType: FeedbackType = Heart): FeedbackCounter!
+    # More detailed list of feedbacks (not just likes) if fe wants to show who put a reaction and when
+    feedbacks(currentUserOnly: Boolean = false): [Feedback!]!
+    comments(pageSize: Int = 20, startToken: String) : GamePostCommentPage!
+}
+
+type FeedbackCounter {
+    feedbackType: FeedbackType!
+    count: Int!
+    reacted: Boolean!
+}
+
+type Feedback {
+    author: UserProfileInfo!
+    date: Epoch!
+    feedbackType: FeedbackType!
+}
+
+enum FeedbackType {
+    Like,
+    Rocket,
+    Heart
+}
+
+type GamePostComment {
+    id: UUID!
+    date: Epoch!
+    author: UserProfileInfo!
+    comment: String!
+    replyTo: UUID
+    replies(pageSize: Int=20, startToken: String) : GamePostCommentPage!
+}
+
+type GamePostCommentPage {
+    nextToken: String
+    items: [GamePostComment!]!
+}
+
+scalar UUID
+
+type UserProfileInfo {
+    userId: String!
+    firstName: String!
+    lastName: String!
+    picture: String
+    following: Boolean!
+}
+
+type PictureMetadata {
+    id: String!
+    url: String!
+}
+
+type  GamePost{
+    author: UserProfileInfo!
+    id: String!
+    game: Game!
+    friends: [UserProfileInfo!]!
+    pictures: [PictureMetadata!]!
+    location: UserPlace
+    note: String
+    noteVisibility: Visibility
+    date: Epoch!
+    winnerForecast: Winner
+    rating: Float
+}
+
+input GamePostInput {
+    friendsIds: [ String!]
+    picturesIds: [ String!]
+    locationId: String
+    noteVisibility: Visibility
+    winnerForecast: Winner
+    rating: Float
+    note: String
+}
+
+enum Visibility{
+    Public
+    Private
+}
+
+type Game {
+    awayScore: Float
+    awayTeam:  Team!
+    date: Epoch!
+    hasPost: Boolean
+    homeScore: Float
+    homeTeam:  Team!
+    id: String!
+    isFavorite: Boolean
+    league:     League!
+    season: Season!
+    location: String
+    status: GameStatus!
+    venue:  String
+    winner: Winner
+}
+
+enum GameStatus  {
+    scheduled
+    in_progress
+    completed
+    postponed
+    canceled
+}
+
+enum Winner {
+    Home
+    Away
+    Tie
+}
+
+enum Order {
+    ASCENDING,
+    DESCENDING
+}
+
+type Season {
+    id: UUID!
+    name: String!
+    from: Epoch!
+    to: Epoch!
+    is_last: Boolean!
+    league:     League!
+
+    teams(pageSize: Int = 10, startToken: String, onlyFavourite: Boolean = false): TeamPage
+    games(pageSize: Int = 10, startToken: String, onlyFavourite: Boolean = false): GamePage
+}
+
+type League  {
+    id:   String!
+    name: String!
+    description: String
+    colors: [String!]!
+    logo: String
+    last_season: Season
+    seasons: [Season]!
+}
+
+type GamePage {
+    nextToken: String,
+    items: [Game!]!
+}
+
+type TeamPage {
+    nextToken: String
+    items: [Team!]!
+}
+
+type Geolocation {
+    latitude: Float
+    longitude: Float
+}
+
+input GeolocationInput {
+    latitude: Float!
+    longitude: Float!
+}
+
+type DisplayName {
+    text: String
+    language_code: String
+}
+
+input DisplayNameInput {
+    text: String!
+    language_code: String!
+}
+
+enum PlaceCategory {
+    AtHome,
+    AtGame,
+    AtFriend,
+    AtPub,
+    Other
+}
+
+type UserPlace {
+    user_id: String!
+    id: String!
+    tag: String
+    display_name: DisplayName
+    formatted_address: String
+    location: Geolocation!
+    types: [String!]
+    website_uri: String
+    last_time_used: Epoch
+    distance: Float
+    place_category: PlaceCategory!
+}
+
+scalar Epoch
+
+input UserPlaceInput {
+    id: String
+    tag: String
+    display_name: DisplayNameInput
+    formatted_address: String
+    location: GeolocationInput
+    types: [String!]
+    website_uri: String
+    place_category: PlaceCategory
+}

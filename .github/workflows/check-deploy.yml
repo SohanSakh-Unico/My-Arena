@@ -1,0 +1,97 @@
+name: Check CDK Stack
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - production
+          - staging
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [ "arm64-spot"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'cdk/package-lock.json'
+
+      - name: Cache build artifacts
+        uses: actions/cache@v3
+        with:
+          path: |
+            ./cdk/build-cache
+            ./cdk/build-cache2
+          key: ${{ runner.os }}-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-build-
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME_DEV }}
+          aws-region: us-east-1
+          role-session-name: GitHubActions
+
+      - name: Install SOPS
+        uses: crazy-max/ghaction-install-sops@v3
+
+      - name: Decrypt SOPS secrets (KMS/age, if present)
+        working-directory: ./cdk
+        env:
+          AGE_PRIVATE_KEY: ${{ secrets.AGE_PRIVATE_KEY }}
+        run: |
+          set -e
+          if [ -f ./.env.enc ]; then
+            echo "Decrypting SOPS secrets from .env.enc"
+            if [ -n "$AGE_PRIVATE_KEY" ]; then
+              echo "$AGE_PRIVATE_KEY" > ../agekey.txt
+              export SOPS_AGE_KEY_FILE=../agekey.txt
+            fi
+            # sops will use AGE key if provided; otherwise it will use AWS KMS via the configured AWS credentials
+            sops --decrypt ./.env.enc > ./.env
+            rm -f ../agekey.txt || true
+          else
+            echo "No .env.enc found; skipping SOPS decryption."
+          fi
+
+      - name: Install dependencies
+        working-directory: ./cdk
+        run: npm ci
+
+      - name: Synth CDK stack (PR CHECK)
+        working-directory: ./cdk
+        if: github.ref != 'refs/heads/main'
+        env:
+          GOOGLE_PLACES_API_KEY: ${{secrets.GOOGLE_PLACES_API_KEY}}
+        run: |
+          if [ ! -e build-cache ] ; then 
+            mkdir build-cache >/dev/null
+          fi
+          
+          if [ ! -e build-cache2 ] ; then
+            mkdir build-cache2 >/dev/null
+          fi
+          # Source decrypted env if available (overrides fallback GH secrets)
+          set -a
+          if [ -f ./.env ]; then . ./.env; fi
+          set +a
+          echo "### CDK Synth Output" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          npx cdk synth >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,497 @@
+openapi: 3.0.0
+info:
+  title: SportsAPI NFL
+  description: SportsAPI NFL
+  version: 1.0.0
+servers:
+  - url: 'https://v1.american-football.api-sports.io'
+security:
+  - apiKey: [ ]
+paths:
+  /teams:
+    get:
+      operationId: getTeams
+      description: Get the teams
+      parameters:
+        - in: query
+          name: id
+          schema:
+            type: integer
+            format: int32
+        - in: query
+          name: season
+          schema:
+            type: integer
+            format: int32
+        - in: query
+          name: league
+          schema:
+            type: integer
+            format: int32
+      responses:
+        200:
+          description: the teams
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/TeamsResponse'
+
+
+  /leagues:
+    get:
+      parameters:
+        - in: query
+          name: id
+          schema:
+            type: integer
+            format: int32
+        - in: query
+          name: season
+          schema:
+            type: integer
+            format: int32
+        - in: query
+          name: current
+          schema:
+            type: boolean
+      responses:
+        200:
+          description: "Ok"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaguesResponse'
+
+  /games:
+    get:
+      operationId: getGames
+      description: Get the games
+      parameters:
+        - in: query
+          name: id
+          schema:
+            type: integer
+            format: int32
+          description: The id of the game
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+          description: A valid date
+          example: "YYYY-MM-DD"
+        - in: query
+          name: league
+          schema:
+            type: integer
+            format: int32
+          description: The id of the league
+        - in: query
+          name: season
+          schema:
+            type: integer
+            format: int32
+          description: The season of the league
+          example: "YYYY"
+        - in: query
+          name: team
+          schema:
+            type: integer
+            format: int32
+          description: The id of the team
+        - in: query
+          name: h2h
+          schema:
+            type: string
+          description: Two teams Ids
+          example: "h2h=2-3"
+        - in: query
+          name: live
+          schema:
+            type: string
+            default: all
+            enum:
+              - live
+              - all
+          example: "live=all"
+        - in: query
+          name: timezone
+          schema:
+            type: string
+          description: A valid timezone
+      responses:
+        200:
+          description: the games
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/GamesResponse'
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-apisports-key
+  schemas:
+    Country:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "USA"
+        code:
+          type: string
+          example: "US"
+        flag:
+          type: string
+          format: uri
+          example: "https://media.api-sports.io/flags/us.svg"
+    Season:
+      type: object
+      properties:
+        year:
+          type: integer
+          format: int32
+          example: 2022
+        start:
+          type: string
+          format: date
+          example: "2022-08-05"
+        end:
+          type: string
+          format: date
+          example: "2023-02-12"
+        current:
+          type: boolean
+          example: true
+        coverage:
+          type: object
+          properties:
+            games:
+              type: object
+              properties:
+                events:
+                  type: boolean
+                  example: true
+                statistics:
+                  type: object
+                  properties:
+                    teams:
+                      type: boolean
+                      example: true
+                    players:
+                      type: boolean
+                      example: true
+            statistics:
+              type: object
+              properties:
+                season:
+                  type: object
+                  properties:
+                    players:
+                      type: boolean
+                      example: true
+            players:
+              type: boolean
+              example: true
+            injuries:
+              type: boolean
+              example: true
+            standings:
+              type: boolean
+              example: true
+    League:
+      type: object
+      properties:
+        league:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int32
+              example: 1
+            name:
+              type: string
+              example: "NFL"
+            logo:
+              type: string
+              format: uri
+              example: "https://media.api-sports.io/american-football/leagues/1.png"
+        country:
+          $ref: '#/components/schemas/Country'
+        seasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Season'
+    TeamsResponse:
+      type: object
+      properties:
+        get:
+          type: string
+          example: "leagues"
+        parameters:
+          type: object
+          additionalProperties: true
+        errors:
+          type: array
+          items:
+            type: object
+        results:
+          type: integer
+          format: int32
+          example: 2
+        response:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+    Team:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        name:
+          type: string
+          example: "Las Vegas Raiders"
+        code:
+          type: string
+          example: "LV"
+        city:
+          type: string
+          example: "Las Vegas"
+        coach:
+          type: string
+          example: "Antonio Pierce (interim)"
+        owner:
+          type: string
+          example: "Carol and Mark Davis"
+        stadium:
+          type: string
+          example: "Allegiant Stadium"
+        established:
+          type: integer
+          format: int32
+          example: 1960
+        logo:
+          type: string
+          format: uri
+          example: "https://media.api-sports.io/american-football/teams/1.png"
+        country:
+          $ref: '#/components/schemas/Country'
+
+    LeaguesResponse:
+      type: object
+      properties:
+        get:
+          type: string
+          example: "leagues"
+        parameters:
+          type: array
+          items:
+            type: object
+        errors:
+          type: array
+          items:
+            type: object
+        results:
+          type: integer
+          format: int32
+          example: 2
+        response:
+          type: array
+          items:
+            $ref: '#/components/schemas/League'
+
+    GameDate:
+      type: object
+      properties:
+        timezone:
+          type: string
+          example: "UTC"
+        date:
+          type: string
+          example: "2022-09-30"
+        time:
+          type: string
+          example: "00:00"
+        timestamp:
+          type: integer
+          format: int64
+          example: 1664496000
+
+    GameVenue:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+          example: "Paycor Stadium"
+        city:
+          type: string
+          nullable: true
+
+    GameStatus:
+      type: object
+      properties:
+        short:
+          type: string
+          example: "FT"
+          enum:
+          - NS
+          - Q1
+          - Q2
+          - Q3
+          - Q4
+          - OT
+          - HT
+          - FT
+          - AOT
+          - CANC
+          - PST
+        long:
+          type: string
+          example: "Finished"
+        timer:
+          type: string
+          nullable: true
+
+    GameInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 4550
+        stage:
+          type: string
+          example: "FBS (Division I-A)"
+        week:
+          type: string
+          example: "5"
+        date:
+          $ref: '#/components/schemas/GameDate'
+        venue:
+          $ref: '#/components/schemas/GameVenue'
+        status:
+          $ref: '#/components/schemas/GameStatus'
+
+    GameLeague:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 2
+        name:
+          type: string
+          example: "NCAA"
+        season:
+          type: string
+          example: "2022"
+        logo:
+          type: string
+          format: uri
+          example: "https://media.api-sports.io/american-football/leagues/2.png"
+        country:
+          $ref: '#/components/schemas/Country'
+
+    TeamInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 136
+        name:
+          type: string
+          example: "BYU"
+        logo:
+          type: string
+          format: uri
+          example: "https://media.api-sports.io/american-football/teams/136.png"
+
+    GameTeams:
+      type: object
+      properties:
+        home:
+          $ref: '#/components/schemas/TeamInfo'
+        away:
+          $ref: '#/components/schemas/TeamInfo'
+
+    ScoreInfo:
+      type: object
+      properties:
+        quarter_1:
+          type: integer
+          format: int32
+          nullable: true
+          example: 14
+        quarter_2:
+          type: integer
+          format: int32
+          nullable: true
+          example: 3
+        quarter_3:
+          type: integer
+          format: int32
+          nullable: true
+          example: 14
+        quarter_4:
+          type: integer
+          format: int32
+          nullable: true
+          example: 7
+        overtime:
+          type: integer
+          format: int32
+          nullable: true
+        total:
+          type: integer
+          format: int32
+          nullable: true
+          example: 38
+
+    GameScores:
+      type: object
+      properties:
+        home:
+          $ref: '#/components/schemas/ScoreInfo'
+        away:
+          $ref: '#/components/schemas/ScoreInfo'
+
+    Game:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/GameInfo'
+        league:
+          $ref: '#/components/schemas/GameLeague'
+        teams:
+          $ref: '#/components/schemas/GameTeams'
+        scores:
+          $ref: '#/components/schemas/GameScores'
+
+    GamesResponse:
+      type: object
+      properties:
+        get:
+          type: string
+          example: "games"
+        parameters:
+          type: object
+          additionalProperties: true
+          example:
+            date: "2022-09-30"
+        errors:
+          type: array
+          items:
+            type: object
+        results:
+          type: integer
+          format: int32
+          example: 6
+        response:
+          type: array
+          items:
+            $ref: '#/components/schemas/Game'

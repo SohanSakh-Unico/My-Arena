@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/HEAD/configuration-schema.json
+package: nba
+
+generate:
+  models: true
+  client: true
+output: ./nba/models.gen.go
+import-mapping:
+  sportsapi-nba.yaml: github.com/HowlandMobile/myarena-backend/backend-lambda/sportsapi/nba
