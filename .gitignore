@@ -1,0 +1,7 @@
+.idea
+*.iml
+node_modules
+# Ignore environment files
+backend-lambda/.env
+backend-lambda/.env.prod
+backend-lambda/.env.*
